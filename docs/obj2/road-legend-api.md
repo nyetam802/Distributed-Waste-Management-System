@@ -45,16 +45,16 @@ from the same data.
 
 | Palette identifier (proposed API value) | Palette label | Stroke | Width | Line pattern | Dash array |
 |---|---|---:|---:|---|---|
-| `good` | Good / paved | `#1B5E20` | 3 px | Solid | None |
-| `degraded` | Degraded | `#C86A00` | 3 px | Dashed | `[6, 4]` |
-| `unpaved` | Unpaved / dirt track | `#6D4C41` | 3 px | Dotted | `[1, 3]` |
-| `impassable` | Impassable / blocked | `#B71C1C` | 4 px | Cross-hatch overlay | None |
+| `good` | Good / paved | `road_conditions[].stroke` | 3 px | Solid | None |
+| `degraded` | Degraded | `road_conditions[].stroke` | 3 px | Dashed | `[6, 4]` |
+| `unpaved` | Unpaved / dirt track | `road_conditions[].stroke` | 3 px | Dotted | `[1, 3]` |
+| `impassable` | Impassable / blocked | `road_conditions[].stroke` | 4 px | Cross-hatch overlay | None |
 
-The casing is also palette data: `#FFFFFF` at opacity `0.9`, with
+The casing is also palette data: `road_casing.stroke` at opacity `0.9`, with
 `extra_width: 3`, so its rendered width is the condition width plus 3 px.
 Impassable hatching uses `hatch_width: 1` and `hatch_gap: 3`. The displayed
-hex codes in this ADR document the current palette; rendering code reads
-them from JSON rather than duplicating them.
+palette values in this ADR are references to the current palette; rendering
+code reads them from JSON rather than duplicating them.
 
 ## Palette lives in one version file
 
@@ -98,7 +98,7 @@ dimension excerpt below illustrates its current values:
           "id": "good",
           "label": "Good / paved",
           "range": "solid",
-          "stroke": "#1B5E20",
+          "stroke": "road_conditions[].stroke",
           "width": 3.0,
           "pattern": "solid",
           "dash": null
@@ -107,7 +107,7 @@ dimension excerpt below illustrates its current values:
           "id": "degraded",
           "label": "Degraded",
           "range": "dashed",
-          "stroke": "#C86A00",
+          "stroke": "road_conditions[].stroke",
           "width": 3.0,
           "pattern": "dashed",
           "dash": [6, 4]
@@ -116,7 +116,7 @@ dimension excerpt below illustrates its current values:
           "id": "unpaved",
           "label": "Unpaved / dirt track",
           "range": "dotted",
-          "stroke": "#6D4C41",
+          "stroke": "road_conditions[].stroke",
           "width": 3.0,
           "pattern": "dotted",
           "dash": [1, 3]
@@ -125,7 +125,7 @@ dimension excerpt below illustrates its current values:
           "id": "impassable",
           "label": "Impassable / blocked",
           "range": "cross-hatch overlay",
-          "stroke": "#B71C1C",
+          "stroke": "road_conditions[].stroke",
           "width": 4.0,
           "pattern": "cross-hatch",
           "dash": null
@@ -160,7 +160,8 @@ data.
 
 The palette sets `ttl_hours` to `168` and defines staleness as
 `now - reported_at > ttl_hours`, with `unknown` as the fallback amount
-bucket. That bucket is labelled “Unknown / stale” and uses fill `#9E9E9E`,
+bucket. That bucket is labelled “Unknown / stale” and uses fill
+`amount_buckets[].fill`,
 opacity `0.5`, and a hollow-circle glyph. In the Python reference logic,
 staleness therefore changes the waste-amount marker encoding; it does not
 change a road condition to grey.
@@ -183,13 +184,13 @@ rendering.
 
 The palette declares `min_graphic_contrast: 3.0` and
 `min_text_contrast: 4.5`. `MapLegend` applies the configured legend text
-(`#1A1A1A`) and background (`#FFFFFF`); its labels and range descriptions are
+(`defaults.legend_text`) and background (`defaults.legend_background`); its labels and range descriptions are
 visible without hover. Road conditions use both their stroke colours and
 their solid/dashed/dotted/cross-hatch patterns.
 
 Using the WCAG relative-luminance contrast-ratio calculation on the current
 palette values, the legend text/background ratio is approximately `17.40:1`.
-Against the palette basemap reference (`#F2F0EB`), road stroke ratios are
+Against the palette basemap reference (`defaults.basemap_reference`), road stroke ratios are
 approximately:
 
 | Road condition | Stroke-to-basemap contrast |
