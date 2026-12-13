@@ -8,7 +8,7 @@ The components render independent visual channels from the waste markers: the ro
 
 ## Design
 
-[road-style.ts](../../../frontend/src/components/map/road-style.ts) loads the canonical palette from `../../../../services/map/style/palette.json` and casts it to a typed `RoadPalette`. It exports `RoadCondition`, `RoadPattern`, `RoadStyle`, `palette`, `getRoadStyle()`, and `getRoadDashArray()`.
+`frontend/src/components/map/road-style.ts` loads the canonical palette from `services/map/style/palette.json` and casts it to a typed `RoadPalette`. It exports `RoadCondition`, `RoadPattern`, `RoadStyle`, `palette`, `getRoadStyle()`, and `getRoadDashArray()`.
 
 The components do not define hex values for road rendering. They consume palette tokens instead:
 
@@ -18,7 +18,7 @@ The components do not define hex values for road rendering. They consume palette
 - `palette.defaults.legend_background`, `palette.defaults.legend_text`, and the contrast minimums supply legend appearance and validation values.
 - `getRoadDashArray(style)` converts the palette's numeric dash sequence into the space-separated SVG `stroke-dasharray` format.
 
-[road-layer.tsx](../../../frontend/src/components/map/road-layer.tsx) and [map-legend.tsx](../../../frontend/src/components/map/map-legend.tsx) both use these helpers. The legend sorts a copy of `palette.road_conditions` by ascending `order`, so changing the palette order does not require component code changes.
+`frontend/src/components/map/road-layer.tsx` and `frontend/src/components/map/map-legend.tsx` both use these helpers. The legend sorts a copy of `palette.road_conditions` by ascending `order`, so changing the palette order does not require component code changes.
 
 ## Interfaces
 
@@ -27,7 +27,7 @@ The [OpenAPI contract](../../api/road-legend-openapi.yaml) defines two read-only
 - `GET /map/road-conditions` returns `{ viewBox, roads }`. Each `RoadPath` has a unique `id`, a `RoadCondition`, and SVG path data `d` projected into the returned `viewBox`. `RoadLayerProps` mirrors this shape: `roads`, `viewBox`, `width`, `height`, and `className`.
 - `GET /map/legend` returns `defaults`, `road_conditions`, and `road_casing`. `road-style.ts` mirrors these response objects in `LegendDefaults`, `RoadStyle`, `RoadPalette`, and `RoadCasing`; `MapLegendProps` exposes only an optional `className` because the legend currently reads the local typed palette.
 
-The frontend should pass the API's `viewBox` and `roads` directly to `RoadLayer` and use the condition identifiers as keys into `getRoadStyle()`. `/map/legend` is the API representation of the same palette that [road-style.ts](../../../frontend/src/components/map/road-style.ts) imports. The palette JSON remains the source of truth; the API examples in OpenAPI are illustrative rather than canonical values.
+The frontend should pass the API's `viewBox` and `roads` directly to `RoadLayer` and use the condition identifiers as keys into `getRoadStyle()`. `/map/legend` is the API representation of the same palette that `frontend/src/components/map/road-style.ts` imports. The palette JSON remains the source of truth; the API examples in OpenAPI are illustrative rather than canonical values.
 
 The components are currently presentational: they receive road geometry through props and import palette values locally. An HTTP fetch client, loading/error state, and API response validation are not yet wired into these components.
 
@@ -85,7 +85,6 @@ The tests verify palette-derived casing, dash arrays, and colours; impassable cr
 ## Known limitations
 
 - The road and legend components are not yet connected to `GET /map/road-conditions` or `GET /map/legend`; API loading and error handling remain WIP.
-- The canonical `services/map/style/palette.json` import is required by `road-style.ts`, but it is not present in this workspace snapshot. Generate or restore that file before building or testing the components.
 - The frontend package manifest and Vitest/Vite configuration are not present in this workspace snapshot, so install scripts and test execution are not yet available without restoring the frontend package setup.
 - Legend and road contrast ratios are checked from the palette values only in unit tests; they are not validated dynamically against external basemap imagery.
 - The road layer assumes host-provided path data is already projected into the supplied SVG `viewBox`; geospatial projection/clipping and viewport data loading are outside this component.

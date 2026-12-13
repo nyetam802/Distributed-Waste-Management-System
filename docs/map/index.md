@@ -5,4 +5,4 @@ This section documents the color-coded map for Objective 2, including how waste 
 ## Documentation
 
 - [Technical reference: Road layer and map legend implementation](./reference/implementation.md)
-- User guides in [`./guides/`](./guides/) will be added by the DOC team.
+- User guides in `./guides/` will be added by the DOC team.
